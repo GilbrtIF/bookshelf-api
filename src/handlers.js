@@ -1,23 +1,23 @@
-const { nanoid } = require('nanoid');
-const books = require('./books');
+import { nanoid } from 'nanoid';
+import books from './books.js';
 
-const addBookHandler = (request, h) => {
+const addBookHandler = (req, res) => {
   const {
     name, year, author, summary, publisher, pageCount, readPage, reading,
-  } = request.payload;
+  } = req.body ?? {};
 
-  if (!name) {
-    return h.response({
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({
       status: 'fail',
       message: 'Gagal menambahkan buku. Mohon isi nama buku',
-    }).code(400);
+    });
   }
 
   if (readPage > pageCount) {
-    return h.response({
+    return res.status(400).json({
       status: 'fail',
       message: 'Gagal menambahkan buku. readPage tidak boleh lebih besar dari pageCount',
-    }).code(400);
+    });
   }
 
   const id = nanoid(16);
@@ -45,28 +45,28 @@ const addBookHandler = (request, h) => {
   const isSuccess = books.filter((book) => book.id === id).length > 0;
 
   if (isSuccess) {
-    return h.response({
+    return res.status(201).json({
       status: 'success',
       message: 'Buku berhasil ditambahkan',
       data: {
         bookId: id,
       },
-    }).code(201);
+    });
   }
 
-  return h.response({
+  return res.status(500).json({
     status: 'fail',
     message: 'Buku gagal ditambahkan',
-  }).code(500);
+  });
 };
 
-const getAllBooksHandler = (request, h) => {
-  const { name, reading, finished } = request.query;
+const getAllBooksHandler = (req, res) => {
+  const { name, reading, finished } = req.query;
 
   let filteredBooks = [...books];
 
   // Filter by name (case-insensitive, substring)
-  if (name) {
+  if (typeof name === 'string' && name) {
     filteredBooks = filteredBooks.filter((book) => book.name
       .toLowerCase().includes(name.toLowerCase()));
   }
@@ -89,59 +89,60 @@ const getAllBooksHandler = (request, h) => {
     publisher: book.publisher,
   }));
 
-  return h.response({
+  return res.status(200).json({
     status: 'success',
     data: {
       books: responseBooks,
     },
-  }).code(200);
+  });
 };
 
-const getBookByIdHandler = (request, h) => {
-  const { bookId } = request.params;
+const getBookByIdHandler = (req, res) => {
+  const { bookId } = req.params;
   const book = books.find((b) => b.id === bookId);
 
   if (!book) {
-    return h.response({
+    return res.status(404).json({
       status: 'fail',
       message: 'Buku tidak ditemukan',
-    }).code(404);
+    });
   }
 
-  return h.response({
+  return res.status(200).json({
     status: 'success',
     data: {
       book,
     },
-  }).code(200);
+  });
 };
 
-const editBookByIdHandler = (request, h) => {
-  const { bookId } = request.params;
+const editBookByIdHandler = (req, res) => {
+  const { bookId } = req.params;
   const {
     name, year, author, summary, publisher, pageCount, readPage, reading,
-  } = request.payload;
-  const index = books.findIndex((book) => book.id === bookId);
+  } = req.body ?? {};
 
-  if (index === -1) {
-    return h.response({
-      status: 'fail',
-      message: 'Gagal memperbarui buku. Id tidak ditemukan',
-    }).code(404);
-  }
-
-  if (!name) {
-    return h.response({
+  if (typeof name !== 'string' || !name.trim()) {
+    return res.status(400).json({
       status: 'fail',
       message: 'Gagal memperbarui buku. Mohon isi nama buku',
-    }).code(400);
+    });
   }
 
   if (readPage > pageCount) {
-    return h.response({
+    return res.status(400).json({
       status: 'fail',
       message: 'Gagal memperbarui buku. readPage tidak boleh lebih besar dari pageCount',
-    }).code(400);
+    });
+  }
+
+  const index = books.findIndex((book) => book.id === bookId);
+
+  if (index === -1) {
+    return res.status(404).json({
+      status: 'fail',
+      message: 'Gagal memperbarui buku. Id tidak ditemukan',
+    });
   }
 
   const finished = pageCount === readPage;
@@ -161,31 +162,31 @@ const editBookByIdHandler = (request, h) => {
     updatedAt,
   };
 
-  return h.response({
+  return res.status(200).json({
     status: 'success',
     message: 'Buku berhasil diperbarui',
-  }).code(200);
+  });
 };
 
-const deleteBookByIdHandler = (request, h) => {
-  const { bookId } = request.params;
+const deleteBookByIdHandler = (req, res) => {
+  const { bookId } = req.params;
   const index = books.findIndex((book) => book.id === bookId);
 
   if (index === -1) {
-    return h.response({
+    return res.status(404).json({
       status: 'fail',
       message: 'Buku gagal dihapus. Id tidak ditemukan',
-    }).code(404);
+    });
   }
 
   books.splice(index, 1);
-  return h.response({
+  return res.status(200).json({
     status: 'success',
     message: 'Buku berhasil dihapus',
-  }).code(200);
+  });
 };
 
-module.exports = {
+export {
   addBookHandler,
   getAllBooksHandler,
   getBookByIdHandler,

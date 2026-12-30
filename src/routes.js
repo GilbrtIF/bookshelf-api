@@ -1,37 +1,18 @@
-const {
+import { Router } from 'express';
+import {
   addBookHandler,
   getAllBooksHandler,
   getBookByIdHandler,
   editBookByIdHandler,
-  deleteBookByIdHandler,
-} = require('./handlers');
+  deleteBookByIdHandler
+} from './handlers.js';
 
-const routes = [
-  {
-    method: 'POST',
-    path: '/books',
-    handler: addBookHandler,
-  },
-  {
-    method: 'GET',
-    path: '/books',
-    handler: getAllBooksHandler,
-  },
-  {
-    method: 'GET',
-    path: '/books/{bookId}',
-    handler: getBookByIdHandler,
-  },
-  {
-    method: 'PUT',
-    path: '/books/{bookId}',
-    handler: editBookByIdHandler,
-  },
-  {
-    method: 'DELETE',
-    path: '/books/{bookId}',
-    handler: deleteBookByIdHandler,
-  },
-];
+const router = Router();
 
-module.exports = routes;
+router.post('/books', addBookHandler);
+router.get('/books', getAllBooksHandler);
+router.get('/books/:bookId', getBookByIdHandler);
+router.put('/books/:bookId', editBookByIdHandler);
+router.delete('/books/:bookId', deleteBookByIdHandler);
+
+export default router;
